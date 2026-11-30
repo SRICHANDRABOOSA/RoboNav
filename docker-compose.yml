@@ -1,7 +1,7 @@
 services:
   robot_navigation:
     build: .
-    container_name: ros2_obstacle_avoidance
+    container_name: robonav
     network_mode: host
     environment:
       - DISPLAY=${DISPLAY}

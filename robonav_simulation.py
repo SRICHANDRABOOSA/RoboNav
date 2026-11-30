@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2025-2026 Anson Antony
 
-"""Interactive 2D dashboard (and GIF/PNG exporter) for the AvoidancePlanner.
+"""RoboNav interactive 2D dashboard and GIF/PNG exporter.
 
 The arena comes from the same Gazebo world file the ROS launch uses, and the
 planner runs with the ROS node's default parameters (0.22 m/s, 1.2 rad/s), so
@@ -83,6 +83,7 @@ def run(algorithm: str, frames: int, save: Optional[str], tour: bool, dt: float)
     trail_y: List[float] = [sim['y']]
 
     fig = plt.figure(figsize=(12.0, 7.4) if interactive else (10.0, 7.0), facecolor=BG)
+    fig.canvas.manager.set_window_title('RoboNav — Robot Navigation Simulator')
     ax = fig.add_axes([0.03, 0.05, 0.60, 0.88] if interactive else [0.02, 0.04, 0.62, 0.90],
                       facecolor=PANEL)
     xmin, ymin, xmax, ymax = arena.bounds
@@ -279,7 +280,7 @@ def run(algorithm: str, frames: int, save: Optional[str], tour: bool, dt: float)
                for i, r in enumerate(scan) if math.isfinite(r) and i % 2 == 0]
         hits.set_offsets(pts if pts else [[float('nan'), float('nan')]])
 
-        title.set_text(f'{cfg.algorithm}  |  {d.state.value}')
+        title.set_text(f'RoboNav  |  {cfg.algorithm}  |  {d.state.value}')
         title.set_color(color)
         hud.set_text(
             f'algorithm   {cfg.algorithm}\n'
@@ -309,7 +310,7 @@ def run(algorithm: str, frames: int, save: Optional[str], tour: bool, dt: float)
 
 def main() -> None:
     """Parse arguments and start the dashboard."""
-    parser = argparse.ArgumentParser(description='2D obstacle avoidance dashboard.')
+    parser = argparse.ArgumentParser(description='RoboNav: autonomous navigation and obstacle avoidance simulator.')
     parser.add_argument('--algorithm', choices=['sector', 'apf', 'follow_the_gap'],
                         default='sector')
     parser.add_argument('--frames', type=int, default=600,

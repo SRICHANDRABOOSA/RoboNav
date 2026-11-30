@@ -1,0 +1,4 @@
+# Standalone 2D dashboard, image export, and ROS-free planner tests.
+matplotlib>=3.8,<4
+pillow>=10
+pytest>=8

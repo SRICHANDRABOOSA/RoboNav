@@ -1,6 +1,6 @@
-# Autonomous Robot Navigation and Obstacle Avoidance (ROS 2 + Gazebo)
+# RoboNav: Autonomous Navigation and Obstacle Avoidance with ROS 2 and Gazebo
 
-[![ROS2 Humble CI](https://github.com/anson10/Autonomous-Robot-Navigation-and-Obstacle-Avoidance-Using-ROS2-and-Gazebo/actions/workflows/ros2_ci.yml/badge.svg)](https://github.com/anson10/Autonomous-Robot-Navigation-and-Obstacle-Avoidance-Using-ROS2-and-Gazebo/actions/workflows/ros2_ci.yml)
+[![ROS2 Humble CI](https://github.com/SRICHANDRABOOSA/RoboNav/actions/workflows/ros2_ci.yml/badge.svg)](https://github.com/SRICHANDRABOOSA/RoboNav/actions/workflows/ros2_ci.yml)
 ![ROS2](https://img.shields.io/badge/ROS2-Humble-22314E?logo=ros&logoColor=white)
 ![C++](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white)
@@ -104,7 +104,7 @@ runs. Raw per-trial data is in [`results/`](results/). Reproduce with
 
 ![2D dashboard](images/simulation_demo.gif)
 
-`python3 visualize_simulation.py` (no ROS needed): the sector planner touring the same
+`python3 robonav_simulation.py` (no ROS needed): the sector planner touring the same
 arena, with per-sector clearance wedges, the safe-distance ring and a live readout.
 Left-click sets a goal, right-click adds or removes pillars, and you can switch planner
 and tune parameters live. This view uses simple unicycle kinematics; the Gazebo results
@@ -186,6 +186,40 @@ src/
 
 ## Quick start
 
+### Standalone 2D simulator (macOS / Linux, no ROS needed)
+
+Use Python 3.10 or newer to create an isolated environment (the system Python
+3.9 on some Macs is too old):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-sim.txt
+python robonav_simulation.py
+```
+
+If you have `uv`, it can provide a suitable Python version and environment:
+
+```bash
+uv venv --python 3.12 .venv
+source .venv/bin/activate
+uv pip install -r requirements-sim.txt
+python robonav_simulation.py
+```
+
+Left-click to set a goal, right-click to add or remove pillars, press space to
+pause, and press R to reset. This runs the Python planners with 2D kinematics.
+The full ROS 2 / Gazebo simulation uses the Linux setup below; the Docker GUI
+commands assume a Linux host with X11.
+
+Run the standalone planner and simulator tests with:
+
+```bash
+PYTHONPATH=src/my_robot_navigation python -m pytest \
+  src/my_robot_navigation/test/test_avoidance_planner.py \
+  src/my_robot_navigation/test/test_sim2d.py -q
+```
+
 ### Docker (no ROS install needed)
 
 ```bash
@@ -196,9 +230,9 @@ docker compose up --build          # Gazebo + RViz, C++ node, sector planner, fr
 Or with waypoints and a chosen planner:
 
 ```bash
-docker build -t obstacle-avoidance .
+docker build -t robonav .
 docker run --rm -it --network host -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix \
-  obstacle-avoidance bash -c "source /ros2_ws/install/setup.bash && \
+  robonav bash -c "source /ros2_ws/install/setup.bash && \
   ros2 launch my_robot_navigation robot_navigation.launch.py use_rviz:=true impl:=cpp \
   algorithm:=apf waypoints:='-1.8,1.8; 1.8,1.8; 1.8,-1.8; -1.8,-1.8' loop_waypoints:=true"
 ```
@@ -209,8 +243,8 @@ If the Gazebo window stays black (common under WSL), add `-e LIBGL_ALWAYS_SOFTWA
 
 ```bash
 sudo apt install ros-humble-turtlebot3 ros-humble-turtlebot3-gazebo python3-colcon-common-extensions
-git clone https://github.com/anson10/Autonomous-Robot-Navigation-and-Obstacle-Avoidance-Using-ROS2-and-Gazebo.git
-cd Autonomous-Robot-Navigation-and-Obstacle-Avoidance-Using-ROS2-and-Gazebo
+git clone https://github.com/SRICHANDRABOOSA/RoboNav.git RoboNav-ROS2-Gazebo
+cd RoboNav-ROS2-Gazebo
 source /opt/ros/humble/setup.bash
 rosdep install --from-paths src --ignore-src -y     # C++ build deps (pybind11, gtest, ...)
 colcon build --symlink-install && source install/setup.bash

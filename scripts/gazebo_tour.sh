@@ -1,7 +1,7 @@
 #!/bin/bash
 # Headless Gazebo waypoint tour, run inside the project Docker image.
 # Usage (from the repo root):
-#   docker build -t obstacle-avoidance .
+#   docker build -t robonav .
 #   scripts/gazebo_tour.sh sector        # or apf / follow_the_gap
 #   IMPL=python scripts/gazebo_tour.sh apf   # Python node instead of the C++ one
 # Results land in results/gazebo/<impl>/<algorithm>/ (odom.csv, status.jsonl, launch.log).
@@ -15,7 +15,7 @@ mkdir -p "$OUT"
 docker run --rm \
   -e ROS_DOMAIN_ID=$((RANDOM % 100 + 1)) \
   -v "$(pwd)/src:/ros2_ws/src:ro" -v "$(pwd)/scripts:/scripts:ro" -v "$OUT:/out" \
-  obstacle-avoidance bash -c "
+  robonav bash -c "
     source /opt/ros/humble/setup.bash
     cd /ros2_ws && colcon build --symlink-install > /out/build.log 2>&1
     source install/setup.bash
